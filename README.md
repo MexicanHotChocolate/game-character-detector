@@ -92,5 +92,5 @@ model.predict("screenshot.png", conf=0.5, device="intel:gpu")  # or "intel:cpu"
 ## Credits and license
 
 - Dataset: open source, from [Roboflow Universe](https://universe.roboflow.com/aimbot-no9il/rivals-jbljn), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). I renamed the classes. The images are not included here.
-- I also labeled a small number of images myself (under 100) while experimenting.
+- I also labeled a number of images myself while experimenting.
 - Trained with [Ultralytics YOLO](https://github.com/ultralytics/ultralytics). This repo uses the same license, AGPL-3.0.
