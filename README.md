@@ -1,8 +1,8 @@
 # Game character detector (YOLOv8 nano)
 
-A small computer vision model that finds characters in video game screenshots. I trained it on my own CPU, with no GPU.
+A small computer vision model that finds characters in video game screenshots. I trained it on my own CPU, because support for AI training on my Intel Battlemage graphics card was rough.
 
-This repo has the trained model, the training graphs and the raw training log.
+This repo has the trained model, an OpenVINO version for Intel hardware, the training graphs and the raw training log.
 
 ![Summary of the training run](graphs/summary.png)
 
@@ -34,6 +34,20 @@ My earlier run was YOLO11 nano for 50 epochs. It reached 79.5% mAP50 in 7.6 hour
 
 ![Loss and accuracy for every epoch](graphs/training-curves.png)
 
+## OpenVINO version
+
+My graphics card was no help for training, but it runs the finished model really well. I converted the model to OpenVINO, Intel's format for running AI models, and timed it on my PC.
+
+| Running on | Time per image | Images per second |
+|---|---|---|
+| PyTorch, CPU | 34.6 ms | 29 |
+| OpenVINO, CPU | 13.6 ms | 73 |
+| OpenVINO, Intel Arc B570 | **3.1 ms** | **318** |
+
+That is about 11 times faster on the graphics card than where I started. Accuracy drops by about one point: 82.6% mAP50 on the validation set and 77.5% on clips never seen in training.
+
+Times are the median of 200 images at 640 size, one at a time. They cover preparing the image, running the model and reading the result, but not loading the file from disk. The CPU is a Ryzen 9 7900X.
+
 ## Graphs
 
 | File | What it shows |
@@ -55,6 +69,19 @@ from ultralytics import YOLO
 
 model = YOLO("game-character-detector.pt")
 model.predict("screenshot.png", conf=0.5, save=True)
+```
+
+For the OpenVINO version:
+
+```bash
+pip install ultralytics openvino
+```
+
+```python
+from ultralytics import YOLO
+
+model = YOLO("game-character-detector_openvino_model", task="detect")
+model.predict("screenshot.png", conf=0.5, device="intel:gpu")  # or "intel:cpu"
 ```
 
 ## What I would do next
